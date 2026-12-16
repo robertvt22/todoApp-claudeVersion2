@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A simple todo app: plan your tasks day by day." />
+
+  <link rel="icon" type="image/png" href="/check-icon.png" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+
+  <title>Todo App</title>
+</head>
+
+<body>
+
+  <div class="app">
+
+    <!-- ===== Header ===== -->
+    <header class="header-app">
+      <div class="header-app-inner">
+        <div class="header-logo">
+          <div class="header-logo-icon">
+            <i class="fa-solid fa-check" aria-hidden="true"></i>
+          </div>
+          <span class="header-logo-title">Todo</span>
+        </div>
+
+        <div class="header-action">
+          <button type="button" class="btn-app btn-app-header is-active" data-target="planner" aria-pressed="true">
+            Planner
+          </button>
+          <button type="button" class="btn-app btn-app-header" data-target="tasks" aria-pressed="false">
+            All tasks
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===== Zona principală (aici derulează conținutul) ===== -->
+    <main class="main-app" id="main-app">
+
+      <!-- Ecranul 1: Planner (ziua curentă + formularul) -->
+      <div class="main-app-inner" data-view="planner">
+
+        <section class="main-planner" aria-label="Planner">
+
+          <div class="day-nav card">
+            <button type="button" class="btn-icon" data-day-offset="-1" aria-label="Previous day">
+              <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+            </button>
+
+            <div class="day-nav-center">
+              <div class="day-nav-title">
+                <h1 class="day-nav-date" id="date-heading"></h1>
+                <p class="day-nav-weekday" id="date-weekday"></p>
+              </div>
+              <button type="button" class="btn-icon btn-icon-accent" id="open-date-picker" aria-label="Choose a date">
+                <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+              </button>
+              <input type="date" class="day-nav-picker" id="date-picker" tabindex="-1" aria-label="Selected date"
+                min="2000-01-01" max="2100-12-31" />
+            </div>
+
+            <button type="button" class="btn-icon" data-day-offset="1" aria-label="Next day">
+              <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <div class="stats card">
+            <div class="stats-row" aria-live="polite">
+              <span>All tasks: <strong id="stat-all">0</strong></span>
+              <span>Done tasks: <strong id="stat-done">0</strong></span>
+            </div>
+            <div class="progress" id="progress" role="progressbar" aria-label="Tasks done" aria-valuemin="0"
+              aria-valuemax="0" aria-valuenow="0">
+              <div class="progress-bar" id="progress-bar"></div>
+            </div>
+          </div>
+
+          <h2 class="section-title">Tasks for this day</h2>
+
+          <div class="task-list" id="day-list" tabindex="0" role="region" aria-label="Tasks for the selected day"></div>
+        </section>
+
+        <aside class="main-add-task" aria-labelledby="add-task-title">
+          <div class="card add-task-card">
+            <h2 class="add-task-title" id="add-task-title">Add new task</h2>
+
+            <form class="form" id="task-form" autocomplete="off">
+              <div class="form-field">
+                <label class="form-label" for="task-title">Task Title</label>
+                <input class="form-input" id="task-title" name="title" type="text" maxlength="80"
+                  placeholder="e.g. Buy bread" required />
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="task-due-date">Due Date</label>
+                <input class="form-input" id="task-due-date" name="dueDate" type="date" min="2000-01-01"
+                  max="2100-12-31" required />
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="task-description">Description</label>
+                <textarea class="form-input form-input-area" id="task-description" name="description" rows="4"
+                  maxlength="300" placeholder="Optional details"></textarea>
+              </div>
+
+              <button type="submit" class="btn-submit">Add task</button>
+            </form>
+          </div>
+        </aside>
+
+      </div>
+
+      <!-- Ecranul 2: All tasks (toate zilele, cu filtre) -->
+      <div class="main-app-inner main-app-inner-single" data-view="tasks" hidden>
+        <section class="main-tasks" aria-label="All tasks">
+          <h1 class="page-title">All tasks</h1>
+
+          <div class="filters" role="group" aria-label="Filter tasks">
+            <button type="button" class="btn-app" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="btn-app" data-filter="done" aria-pressed="false">Done</button>
+            <button type="button" class="btn-app" data-filter="not-done" aria-pressed="false">Not done</button>
+          </div>
+
+          <div class="task-list" id="all-list" tabindex="0" role="region" aria-label="All tasks list"></div>
+        </section>
+      </div>
+
+    </main>
+
+    <!-- ===== Footer ===== -->
+    <footer class="footer-app">
+      <p class="footer-description">
+        ©2026 Maverick inc. <br>
+        All rights reserved.
+      </p>
+    </footer>
+
+  </div>
+
+  <!-- Șablon pentru un task: îl clonăm din JavaScript -->
+  <template id="task-template">
+    <article class="task">
+      <button type="button" class="task-check" data-action="toggle" aria-label="Mark as done" aria-pressed="false">
+        <i class="fa-solid fa-check" aria-hidden="true"></i>
+      </button>
+      <div class="task-body">
+        <h3 class="task-title"></h3>
+        <p class="task-text"></p>
+        <span class="task-chip"></span>
+      </div>
+      <button type="button" class="btn-icon" data-action="delete" aria-label="Delete task" disabled>
+        <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+      </button>
+    </article>
+  </template>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>
